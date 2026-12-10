@@ -199,7 +199,6 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Procurement agent", model.info.procurementAgent || "Not recorded"],
     ["Selection committee meeting", model.meetingDate || "Not scheduled"],
     ["Winning vendor", model.winningVendor],
-    ["Report generated", model.generatedOn],
   ];
   const stats: [string, string][] = [
     [String(model.firms.length), model.firms.length === 1 ? "firm evaluated" : "firms evaluated"],
@@ -219,7 +218,10 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
   return (
     <Page size="LETTER" style={s.coverPage} bookmark="Cover">
       <View style={{ backgroundColor: COLORS.navy, paddingHorizontal: 44, paddingTop: 40, paddingBottom: 46 }}>
-        <Image src={logoUrl} style={{ width: 150 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <Image src={logoUrl} style={{ width: 150 }} />
+          <Text style={{ fontSize: 8, color: COLORS.skyBlue, opacity: 0.8 }}>Generated {model.generatedOn}</Text>
+        </View>
         <Text style={{ fontFamily: FONTS.heading, fontWeight: 600, fontSize: 11, lineHeight: 1.3, color: COLORS.skyBlue, marginTop: 52 }}>
           Proposal Evaluation Report
         </Text>

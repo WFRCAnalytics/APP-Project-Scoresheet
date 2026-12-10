@@ -17,6 +17,8 @@ import { EmptyState } from "../../components/EmptyState";
 import { ScrollableTabs } from "../../components/ScrollableTabs";
 import { scrollableTabId } from "../../components/scrollableTabId";
 import { applicantAvg, overallAvg, round2, wfrcAvg } from "../../lib/calculations";
+import { resolveWinner } from "../../lib/winner";
+import { useLoadedProject } from "../../state/ProjectContext";
 import { useChartColors } from "../../theme/chartColors";
 import type { Project } from "../../types/project";
 import { ChartExportButtons } from "./ChartExportButtons";
@@ -50,6 +52,31 @@ function SummaryTiles({ rows }: { rows: RankedRow[] }) {
   );
 }
 
+/** Shown only while firms tie for first: the one place a person picks the winning vendor that the
+ * PDF cover names (lib/winner.ts). A clear leader needs no pick. */
+function TieBreaker({ rows }: { rows: RankedRow[] }) {
+  const { project, dispatch } = useLoadedProject();
+  const winner = resolveWinner(project);
+  const tied = rows.filter((r) => r.overallRank === rows[0].overallRank);
+  const value = winner.status === "decided" ? winner.firm.id : "";
+  return (
+    <label className="dash-tiebreak">
+      <span className="dash-tile-label">Select winning vendor</span>
+      <select
+        value={value}
+        onChange={(e) => dispatch({ type: "UPDATE_PROJECT_INFO", info: { winnerFirmId: e.target.value } })}
+      >
+        <option value="">Choose from tied firms…</option>
+        {tied.map((r) => (
+          <option key={r.firm.id} value={r.firm.id}>
+            {r.firm.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function LeadingFirm({ rows }: { rows: RankedRow[] }) {
   const topRank = rows[0].overallRank;
   const leaders = rows.filter((r) => r.overallRank === topRank);
@@ -67,6 +94,7 @@ function LeadingFirm({ rows }: { rows: RankedRow[] }) {
             {gap} ahead of {runnerUp.firm.name}
           </span>
         )}
+        {leaders.length > 1 && rows.some((r) => r.comp.scored > 0) && <TieBreaker rows={rows} />}
       </div>
       <div className="dash-leading-score">
         <span className="dash-leading-total">{round2(leaders[0].overallTotal)}</span>

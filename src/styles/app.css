@@ -1703,6 +1703,13 @@ table.firms-table td:last-child {
   white-space: nowrap;
 }
 
+.dash-tiebreak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
 .dash-leading-score {
   flex: none;
   display: flex;

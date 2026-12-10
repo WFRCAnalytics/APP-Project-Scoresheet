@@ -110,3 +110,26 @@ describe("buildReportModel", () => {
     expect(top.biggestGap?.gap).toBe(1);
   });
 });
+
+describe("winning vendor", () => {
+  it("names the top-ranked firm as Vendor A", () => {
+    expect(buildReportModel(project()).winningVendor).toBe("Top Firm (Vendor A)");
+  });
+
+  it("needs a manual pick on a tie for first, and honors it only among the tied firms", () => {
+    const p = project();
+    // Give every firm identical scores so they all tie.
+    p.scores = p.scores.map((s) => ({ ...s, value: 3 }));
+    expect(buildReportModel(p).winningVendor).toMatch(/^Tie for first/);
+    p.project.winnerFirmId = "f1";
+    expect(buildReportModel(p).winningVendor).toBe("Lower Firm (Vendor A)");
+    p.project.winnerFirmId = "f3"; // not submitted, not tied: ignored
+    expect(buildReportModel(p).winningVendor).toMatch(/^Tie for first/);
+  });
+
+  it("says not determined when nothing is scored", () => {
+    const p = project();
+    p.scores = [];
+    expect(buildReportModel(p).winningVendor).toBe("Not determined");
+  });
+});

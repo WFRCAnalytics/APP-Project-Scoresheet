@@ -3,8 +3,8 @@
 // number comes from the same lib/calculations.ts functions the Dashboard uses, so the report and
 // the screen can never disagree. Pure and framework-free: no React, no DOM.
 //
-// The report supports a committee's discussion; it never names a "winner". Nothing in this model
-// (or the wording built from it) treats the highest score as a selection decision.
+// The report supports a committee's discussion. The cover names the top-ranked firm as the winning
+// vendor (lib/winner.ts); the rest of the wording still treats scores as decision support only.
 
 import {
   applicantAvg,
@@ -18,6 +18,7 @@ import {
   wfrcWeightedTotal,
 } from "../calculations";
 import { formatIsoDate } from "../formatDate";
+import { resolveWinner } from "../winner";
 import type {
   Criterion,
   Firm,
@@ -100,6 +101,8 @@ export interface ReportModel {
   projectName: string;
   info: ProjectInfo;
   meetingDate: string;
+  /** Cover line text, e.g. "Acme Inc. (Vendor A)"; says why when there is no single winner. */
+  winningVendor: string;
   generatedOn: string;
   scaleMode: ScoringScaleMode;
   scale: ScoringScalePoint[];
@@ -121,6 +124,14 @@ export interface ReportModel {
 
 function mean(values: number[]): number | null {
   return values.length === 0 ? null : values.reduce((a, b) => a + b, 0) / values.length;
+}
+
+/** "Vendor A" is the top-ranked firm's label, so the winner is always Vendor A. */
+function winningVendorText(project: Project): string {
+  const winner = resolveWinner(project);
+  if (winner.status === "decided") return `${winner.firm.name} (Vendor A)`;
+  if (winner.status === "tie") return "Tie for first. Winner not yet selected";
+  return "Not determined";
 }
 
 export function buildReportModel(project: Project, now: Date = new Date()): ReportModel {
@@ -248,6 +259,7 @@ export function buildReportModel(project: Project, now: Date = new Date()): Repo
     meetingDate: project.project.committeeMeetingDate
       ? formatIsoDate(project.project.committeeMeetingDate)
       : "",
+    winningVendor: winningVendorText(project),
     generatedOn: now.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }),
     scaleMode: project.scoringScaleMode,
     scale: [...project.scoringScale].sort((a, b) => a.value - b.value),

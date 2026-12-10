@@ -198,6 +198,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Local government contact", model.info.localGovContact || "Not recorded"],
     ["Procurement agent", model.info.procurementAgent || "Not recorded"],
     ["Selection committee meeting", model.meetingDate || "Not scheduled"],
+    ["Winning vendor", model.winningVendor],
     ["Report generated", model.generatedOn],
   ];
   const stats: [string, string][] = [

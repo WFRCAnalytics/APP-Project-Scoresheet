@@ -97,6 +97,9 @@ export interface ProjectInfo {
   procurementAgent: string;
   /** ISO date, "" if unset. */
   committeeMeetingDate: string;
+  /** Firm.id picked by hand to break a tie for first place (lib/winner.ts). Absent/"" = no
+   * pick; ignored unless that firm is actually among the tied leaders. */
+  winnerFirmId?: string;
   notes: string;
 }
 

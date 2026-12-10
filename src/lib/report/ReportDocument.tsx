@@ -211,7 +211,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Evaluation framework", "Criteria and weights, scoring scale, reviewers and method"],
     ["Firm profiles", "One profile per firm in rank order: criterion breakdown, reviewer scores and comments"],
   ];
-  if (model.notSubmitted.length > 0 || model.unsignedReviewers.length > 0 || model.isPartial) {
+  if (model.notSubmitted.length > 0 || model.isPartial) {
     contents.push(["Data notes", "Items to be aware of when reading these results"]);
   }
 
@@ -272,15 +272,6 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
               <Text style={s.bold}>Partial results. </Text>
               {model.scored} of {model.expected} expected scores have been recorded. Totals and rankings may change as
               the remaining scores arrive.
-            </Text>
-          </View>
-        )}
-        {model.unsignedReviewers.length > 0 && (
-          <View style={[s.warn, { marginTop: 8 }]}>
-            <Text>
-              <Text style={s.bold}>Confidentiality not confirmed. </Text>
-              {model.unsignedReviewers.map((r) => r.name).join(", ")}{" "}
-              {model.unsignedReviewers.length === 1 ? "has" : "have"} not signed the confidentiality form.
             </Text>
           </View>
         )}
@@ -733,12 +724,6 @@ function DataNotes({ model }: { model: ReportModel }) {
           </Text>
         </View>
       )}
-      {model.unsignedReviewers.length > 0 && (
-        <View style={[s.warn, { marginBottom: 10 }]}>
-          <Text style={[s.h3, { marginBottom: 2 }]}>Confidentiality forms outstanding</Text>
-          <Text>{model.unsignedReviewers.map((r) => r.name).join(", ")}</Text>
-        </View>
-      )}
       {model.notSubmitted.length > 0 && (
         <View>
           <Text style={[s.h2, { marginBottom: 6 }]}>Firms not scored</Text>
@@ -762,7 +747,7 @@ function DataNotes({ model }: { model: ReportModel }) {
 }
 
 export function ReportDocument({ model, project, charts, logoUrl }: ReportDocumentProps) {
-  const hasNotes = model.isPartial || model.unsignedReviewers.length > 0 || model.notSubmitted.length > 0;
+  const hasNotes = model.isPartial || model.notSubmitted.length > 0;
   return (
     <Document
       title={`${model.projectName} - Proposal Evaluation Report`}

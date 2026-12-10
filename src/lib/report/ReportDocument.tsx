@@ -173,24 +173,6 @@ function ScoreBar({ value, min, max, color, width = 70 }: { value: number | null
   );
 }
 
-function Legend() {
-  const items = [
-    ["Overall", METRIC_COLORS.overall],
-    ["TLC Applicant", METRIC_COLORS.applicant],
-    ["WFRC", METRIC_COLORS.wfrc],
-  ] as const;
-  return (
-    <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 4 }}>
-      {items.map(([label, color]) => (
-        <View key={label} style={{ flexDirection: "row", alignItems: "center", marginHorizontal: 8 }}>
-          <View style={{ width: 8, height: 8, backgroundColor: color, borderRadius: 1.5, marginRight: 4 }} />
-          <Text style={[s.small, s.muted]}>{label}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
 // ---------------------------------------------------------------------------------------- cover
 
 function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
@@ -294,23 +276,19 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
   const { min, max } = weightedTotalRange(project);
   const top = model.firms[0];
   const second = model.firms[1];
-  const differing = model.firms.filter((f) => f.hasApplicant && f.hasWfrc && f.applicantRank !== f.wfrcRank);
 
   return (
     <Page size="LETTER" style={s.page} bookmark="Results overview">
       <Running model={model} />
       <SectionTitle title="Results overview" />
       <Text style={{ marginBottom: 12 }}>
-        Firms ranked by overall weighted score, which counts every reviewer. The TLC Applicant and WFRC columns count
-        only that group's reviewers. Scores run from {round2(min)} to {round2(max)}.
+        Firms ranked by overall weighted score, which counts every reviewer. Scores run from {round2(min)} to {round2(max)}.
       </Text>
 
       <View style={s.trHead}>
         <Text style={[s.th, { width: 34 }]}>Rank</Text>
         <Text style={[s.th, { flex: 1 }]}>Firm</Text>
         <Text style={[s.th, { width: 120 }]}>Overall</Text>
-        <Text style={[s.th, s.num, { width: 62 }]}>TLC Applicant</Text>
-        <Text style={[s.th, s.num, { width: 44 }]}>WFRC</Text>
         <Text style={[s.th, s.num, { width: 56 }]}>Scores in</Text>
       </View>
       {model.firms.map((firm) => (
@@ -325,8 +303,6 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
               <ScoreBar value={firm.overall} min={min} max={max} color={METRIC_COLORS.overall} width={72} />
             </View>
           </View>
-          <Text style={[s.num, { width: 62 }]}>{groupTotal(firm.applicant, firm.hasApplicant)}</Text>
-          <Text style={[s.num, { width: 44 }]}>{groupTotal(firm.wfrc, firm.hasWfrc)}</Text>
           <Text style={[s.num, s.muted, { width: 56 }]}>
             {firm.scored}/{firm.expected}
           </Text>
@@ -337,7 +313,6 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
         <View style={{ marginTop: 20 }} wrap={false}>
           <Text style={[s.h3, { marginBottom: 6 }]}>Weighted totals by firm</Text>
           {chart}
-          <Legend />
           {model.firms.length > BAR_CHART_RANK_LABELS_AFTER && (
             <Text style={[s.small, s.muted, { textAlign: "center", marginTop: 3 }]}>
               Numbers under the bars are the firms' ranks in the table above.
@@ -352,12 +327,6 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
           <Text style={{ marginBottom: 2 }}>
             The two highest overall totals ({top.firm.name} at {n2(top.overall)} and {second.firm.name} at{" "}
             {n2(second.overall)}) differ by {n2(Math.abs(top.overall - second.overall))} points.
-          </Text>
-        )}
-        {differing.length > 0 && (
-          <Text style={{ marginBottom: 2 }}>
-            TLC Applicant and WFRC reviewers rank {differing.length === 1 ? "this firm" : "these firms"} differently:{" "}
-            {differing.map((f) => f.firm.name).join(", ")}.
           </Text>
         )}
         <Text>{DISCLAIMER}</Text>
@@ -509,8 +478,6 @@ function FirmProfile({
             </Text>
           </View>
           <MetricTile label="Overall" value={firm.overall} rank={firm.rank} color={METRIC_COLORS.overall} />
-          <MetricTile label="TLC Applicant" value={firm.applicant} rank={firm.applicantRank} color={METRIC_COLORS.applicant} has={firm.hasApplicant} />
-          <MetricTile label="WFRC" value={firm.wfrc} rank={firm.wfrcRank} color={METRIC_COLORS.wfrc} has={firm.hasWfrc} />
         </View>
         <View style={{ height: 1.25, backgroundColor: COLORS.navy, marginBottom: 12 }} />
 
@@ -527,7 +494,6 @@ function FirmProfile({
           <View style={{ width: 380 }}>
             <Text style={[s.h3, { marginBottom: 2 }]}>Criterion breakdown</Text>
             {radar}
-            <Legend />
           </View>
           <View style={{ flex: 1, marginLeft: 16, paddingTop: 22 }}>
             {firm.strongest && (
@@ -536,13 +502,6 @@ function FirmProfile({
             {firm.weakest && firm.weakest !== firm.strongest && (
               <Insight label="Lowest-scoring criterion" title={firm.weakest.criterion.name} detail={`${fmt(firm.weakest.overall)} average`} />
             )}
-            {firm.biggestGap && Math.abs(firm.biggestGap.gap) >= 0.05 && (
-              <Insight
-                label="Largest difference between groups"
-                title={firm.biggestGap.result.criterion.name}
-                detail={`TLC Applicant ${fmt(firm.biggestGap.result.applicant)} vs WFRC ${fmt(firm.biggestGap.result.wfrc)}`}
-              />
-            )}
           </View>
         </View>
 
@@ -550,10 +509,8 @@ function FirmProfile({
         <View style={s.trHead}>
           <Text style={[s.th, { flex: 1 }]}>Criterion</Text>
           <Text style={[s.th, { width: 130 }]}>Overall</Text>
-          <Text style={[s.th, s.num, { width: 70 }]}>TLC Applicant</Text>
-          <Text style={[s.th, s.num, { width: 60 }]}>WFRC</Text>
         </View>
-        {firm.criteria.map(({ criterion, overall, applicant, wfrc }) => (
+        {firm.criteria.map(({ criterion, overall }) => (
           <View key={criterion.id} style={s.tr} wrap={false}>
             <View style={{ flex: 1, paddingRight: 8 }}>
               <Text style={{ fontWeight: 600 }}>{criterion.name}</Text>
@@ -565,8 +522,6 @@ function FirmProfile({
                 <ScoreBar value={overall} min={scaleMin} max={scaleMax} color={METRIC_COLORS.overall} width={80} />
               </View>
             </View>
-            <Text style={[s.num, { width: 70 }]}>{fmt(applicant)}</Text>
-            <Text style={[s.num, { width: 60, paddingRight: 6 }]}>{fmt(wfrc)}</Text>
           </View>
         ))}
         <View style={[s.tr, { backgroundColor: COLORS.panel, borderBottomWidth: 0 }]} wrap={false}>
@@ -577,8 +532,6 @@ function FirmProfile({
               <ScoreBar value={firm.overall} min={min} max={max} color={METRIC_COLORS.overall} width={80} />
             </View>
           </View>
-          <Text style={[s.num, { width: 70, fontWeight: 600 }]}>{groupTotal(firm.applicant, firm.hasApplicant)}</Text>
-          <Text style={[s.num, { width: 60, paddingRight: 6, fontWeight: 600 }]}>{groupTotal(firm.wfrc, firm.hasWfrc)}</Text>
         </View>
       </Page>
 
@@ -602,9 +555,6 @@ function FirmProfile({
             </View>
             {firm.groups.map((group) => (
               <View key={group.type}>
-                <View style={{ backgroundColor: COLORS.panel, paddingVertical: 3, paddingHorizontal: 4, marginTop: 6 }}>
-                  <Text style={[s.th, { fontSize: 7.5 }]}>{group.label}</Text>
-                </View>
                 {group.rows.map((row) => (
                   <View key={row.reviewer.id} style={[s.tr, { paddingVertical: 2.5 }]} wrap={false}>
                     <Text style={{ width: 100, fontSize: 8.5, paddingRight: 4 }}>{row.reviewer.name}</Text>
@@ -614,15 +564,6 @@ function FirmProfile({
                     <Text style={{ width: 44, textAlign: "center", fontWeight: 600 }}>{fmt(row.total)}</Text>
                   </View>
                 ))}
-                <View style={[s.tr, { paddingVertical: 2.5, borderBottomWidth: 0 }]} wrap={false}>
-                  <Text style={{ width: 100, fontSize: 8, fontWeight: 600 }}>Group average</Text>
-                  {group.averages.map((value, i) => (
-                    <Text key={i} style={{ width: colWidth, textAlign: "center", fontSize: 8, fontWeight: 600 }}>
-                      {fmt(value)}
-                    </Text>
-                  ))}
-                  <View style={{ width: 44 }} />
-                </View>
               </View>
             ))}
             <View style={[s.tr, { marginTop: 4, borderTopWidth: 1.25, borderTopColor: COLORS.navy, borderBottomWidth: 0 }]} wrap={false}>
@@ -657,7 +598,7 @@ function FirmProfile({
                   <View style={{ width: 108 }}>
                     <Text style={{ fontWeight: 600, fontSize: 8.5 }}>{entry.reviewerName}</Text>
                     <Text style={[s.small, s.muted]}>
-                      {REVIEWER_TYPE_LABEL[entry.reviewerType]}, scored {round2(entry.value)}
+                      Scored {round2(entry.value)}
                     </Text>
                   </View>
                   <Text style={{ flex: 1 }}>{entry.text}</Text>

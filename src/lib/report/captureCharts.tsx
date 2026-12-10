@@ -82,11 +82,11 @@ export async function captureReportCharts(
     root.render(
       <>
         <div data-chart="bar">
-          <OverallApplicantBarChartPrintCopy project={project} rankLabelsAfter={BAR_CHART_RANK_LABELS_AFTER} />
+          <OverallApplicantBarChartPrintCopy project={project} rankLabelsAfter={BAR_CHART_RANK_LABELS_AFTER} overallOnly />
         </div>
         {firmIds.map((firmId) => (
           <div key={firmId} data-chart={`radar:${firmId}`}>
-            <CriterionBreakdownChartPrintCopy project={project} firmId={firmId} />
+            <CriterionBreakdownChartPrintCopy project={project} firmId={firmId} overallOnly />
           </div>
         ))}
       </>,

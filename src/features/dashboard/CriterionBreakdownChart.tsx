@@ -91,6 +91,8 @@ interface CriterionBreakdownChartViewProps extends ChartColorProps {
   /** Recharts' grow-in animation. Off for the copies captured into the PDF report, which
    * must be fully drawn the moment they mount. */
   animated?: boolean;
+  /** Draw only the Overall area (the PDF report shows no TLC Applicant / WFRC split). */
+  overallOnly?: boolean;
 }
 
 function CriterionBreakdownChartView({
@@ -105,6 +107,7 @@ function CriterionBreakdownChartView({
   showExportButtons = true,
   fill = false,
   animated = true,
+  overallOnly = false,
 }: CriterionBreakdownChartViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Separate from containerRef (which ChartExportButtons reads imperatively on click) — this
@@ -272,6 +275,7 @@ function CriterionBreakdownChartView({
               fill={overallColor}
               fillOpacity={0.35}
             />
+            {!overallOnly && (
             <Radar
               name="TLC Applicant"
               isAnimationActive={animated}
@@ -280,6 +284,8 @@ function CriterionBreakdownChartView({
               fill={applicantColor}
               fillOpacity={0.25}
             />
+            )}
+            {!overallOnly && (
             <Radar
               name="WFRC"
               isAnimationActive={animated}
@@ -288,6 +294,7 @@ function CriterionBreakdownChartView({
               fill={wfrcColor}
               fillOpacity={0.2}
             />
+            )}
             <Legend />
             {/* Custom content (ChartTooltip.tsx), not contentStyle/itemStyle/labelStyle/
                 formatter — gives each row a bold VALUE colored to match its own radar area
@@ -340,7 +347,15 @@ export function CriterionBreakdownChart({
  * captures — see this file's header comment and OverallApplicantBarChart.tsx's for the
  * full rationale. `aria-hidden` because it's a pure duplicate of content already reachable
  * on screen — screen readers should never land on it. */
-export function CriterionBreakdownChartPrintCopy({ project, firmId }: { project: Project; firmId: string }) {
+export function CriterionBreakdownChartPrintCopy({
+  project,
+  firmId,
+  overallOnly,
+}: {
+  project: Project;
+  firmId: string;
+  overallOnly?: boolean;
+}) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const colors = usePrintSafeChartColors(scopeRef);
   return (
@@ -350,6 +365,7 @@ export function CriterionBreakdownChartPrintCopy({ project, firmId }: { project:
         firmId={firmId}
         showExportButtons={false}
         animated={false}
+        overallOnly={overallOnly}
         {...colors}
       />
     </div>

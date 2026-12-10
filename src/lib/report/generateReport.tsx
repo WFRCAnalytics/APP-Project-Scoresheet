@@ -6,14 +6,18 @@ import logoUrl from "../../assets/logo/horizontal/WFRC_logo_horizontal_white_tra
 import type { Project } from "../../types/project";
 import { reportPdfFilename } from "../filenames";
 import { captureReportCharts, BAR_CHART_RENDER_WIDTH, RADAR_RENDER_WIDTH } from "./captureCharts";
-import { buildReportModel } from "./reportModel";
+import { anonymizeFirms } from "./anonymize";
+import { buildReportModel, winningVendorText } from "./reportModel";
 
 /** Printed widths, in points, of the two charts (see ReportDocument.tsx's layout). */
 const BAR_PRINT_WIDTH = 524;
 const RADAR_PRINT_WIDTH = 380;
 
-export async function generateReport(project: Project): Promise<{ blob: Blob; filename: string }> {
-  const model = buildReportModel(project);
+export async function generateReport(realProject: Project): Promise<{ blob: Blob; filename: string }> {
+  // Everything in the PDF (tables, charts, bookmarks) sees "Vendor A/B/C" names; only the cover's
+  // winning-vendor line carries the real name.
+  const project = anonymizeFirms(realProject);
+  const model = { ...buildReportModel(project), winningVendor: winningVendorText(realProject) };
 
   const [{ pdf }, { ReportDocument }, { FONTS, registerReportFonts }, { svgMarkupToPdf }] = await Promise.all([
     import("@react-pdf/renderer"),
@@ -42,7 +46,7 @@ export async function generateReport(project: Project): Promise<{ blob: Blob; fi
   const blob = await pdf(
     <ReportDocument model={model} project={project} charts={{ bar, radars }} logoUrl={logoUrl} />,
   ).toBlob();
-  return { blob, filename: reportPdfFilename(project.project.projectName) };
+  return { blob, filename: reportPdfFilename(realProject.project.projectName) };
 }
 
 export { BAR_CHART_RENDER_WIDTH, RADAR_RENDER_WIDTH };

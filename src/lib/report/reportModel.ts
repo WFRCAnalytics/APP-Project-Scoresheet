@@ -127,7 +127,7 @@ function mean(values: number[]): number | null {
 }
 
 /** "Vendor A" is the top-ranked firm's label, so the winner is always Vendor A. */
-function winningVendorText(project: Project): string {
+export function winningVendorText(project: Project): string {
   const winner = resolveWinner(project);
   if (winner.status === "decided") return `${winner.firm.name} (Vendor A)`;
   if (winner.status === "tie") return "Tie for first. Winner not yet selected";

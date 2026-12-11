@@ -3,7 +3,7 @@
 // (svgToPdf.tsx), so nothing here calculates or measures anything.
 //
 // Structure: cover -> results overview (ranking table + chart) -> evaluation framework (criteria,
-// scale, method) -> one profile per firm in rank order (radar, criterion table, every comment) -> data notes when there is anything to flag. The wording throughout is
+// scale, method) -> one profile per firm in rank order (radar, criterion table) -> data notes when there is anything to flag. The wording throughout is
 // deliberately neutral: the report supports the committee's deliberation, it doesn't pick a firm.
 
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
@@ -188,7 +188,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
   const contents: [string, string][] = [
     ["Results overview", "Ranking of every evaluated firm, with weighted totals compared"],
     ["Evaluation framework", "Criteria and weights, scoring scale and method"],
-    ["Firm profiles", "One profile per firm in rank order: criterion breakdown and reviewer comments"],
+    ["Firm profiles", "One profile per firm in rank order: scores and criterion breakdown"],
   ];
   if (model.notSubmitted.length > 0 || model.isPartial) {
     contents.push(["Data notes", "Items to be aware of when reading these results"]);
@@ -509,38 +509,6 @@ function FirmProfile({
             </View>
           </View>
         </View>
-      </Page>
-
-      <Page size="LETTER" style={s.page}>
-        <Running model={model} />
-        <Text style={[s.h2, { marginBottom: 2 }]}>Reviewer comments</Text>
-        <View style={s.accentRule} />
-        {firm.comments.length === 0 ? (
-          <Text style={s.muted}>No comments were recorded for this firm.</Text>
-        ) : (
-          firm.comments.map(({ criterion, entries }) => (
-            <View key={criterion.id} style={{ marginBottom: 10 }}>
-              <Text style={[s.h3, { marginBottom: 4 }]} minPresenceAhead={50}>
-                {criterion.name}
-              </Text>
-              {entries.map((entry, i) => (
-                <View
-                  key={i}
-                  wrap={false}
-                  style={{ flexDirection: "row", marginBottom: 4, borderLeftWidth: 2, borderLeftColor: COLORS.border, paddingLeft: 8 }}
-                >
-                  <View style={{ width: 108 }}>
-                    <Text style={{ fontWeight: 600, fontSize: 8.5 }}>{entry.reviewerName}</Text>
-                    <Text style={[s.small, s.muted]}>
-                      Scored {round2(entry.value)}
-                    </Text>
-                  </View>
-                  <Text style={{ flex: 1 }}>{entry.text}</Text>
-                </View>
-              ))}
-            </View>
-          ))
-        )}
       </Page>
     </>
   );

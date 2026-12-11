@@ -3,15 +3,13 @@
 // (svgToPdf.tsx), so nothing here calculates or measures anything.
 //
 // Structure: cover -> results overview (ranking table + chart) -> evaluation framework (criteria,
-// scale, reviewers, method) -> one profile per firm in rank order (radar, criterion table, reviewer
-// heatmap, every comment) -> data notes when there is anything to flag. The wording throughout is
+// scale, method) -> one profile per firm in rank order (radar, criterion table, every comment) -> data notes when there is anything to flag. The wording throughout is
 // deliberately neutral: the report supports the committee's deliberation, it doesn't pick a firm.
 
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { ReactElement, ReactNode } from "react";
 import { round2 } from "../calculations";
 import { weightedTotalRange } from "../scoreScale";
-import { heatmapBackgroundFor, heatmapTextColorFor } from "../../theme/heatmapColor";
 import type { Project } from "../../types/project";
 import { BAR_CHART_RANK_LABELS_AFTER } from "./captureCharts";
 import type { FirmReport, ReportModel } from "./reportModel";
@@ -440,8 +438,6 @@ function FirmProfile({
 }) {
   const { min, max } = weightedTotalRange(project);
   const { scaleMin, scaleMax } = model;
-  const cols = model.criteria.length;
-  const colWidth = cols > 0 ? 380 / cols : 0;
 
   return (
     <>
@@ -517,49 +513,7 @@ function FirmProfile({
 
       <Page size="LETTER" style={s.page}>
         <Running model={model} />
-        <Text style={[s.h2, { marginBottom: 2 }]}>{firm.firm.name}: reviewer scores</Text>
-        <View style={s.accentRule} />
-
-        {firm.groups.length === 0 ? (
-          <Text style={s.muted}>No scores have been recorded for this firm yet.</Text>
-        ) : (
-          <View>
-            <View style={s.trHead}>
-              <Text style={[s.th, { width: 100 }]}>Reviewer</Text>
-              {model.criteria.map((c) => (
-                <Text key={c.id} style={[s.th, { width: colWidth, textAlign: "center", fontSize: 6.5, paddingHorizontal: 1 }]}>
-                  {c.name}
-                </Text>
-              ))}
-              <Text style={[s.th, { width: 44, textAlign: "center" }]}>Total</Text>
-            </View>
-            {firm.groups.map((group) => (
-              <View key={group.type}>
-                {group.rows.map((row) => (
-                  <View key={row.reviewer.id} style={[s.tr, { paddingVertical: 2.5 }]} wrap={false}>
-                    <Text style={{ width: 100, fontSize: 8.5, paddingRight: 4 }}>{row.reviewer.name}</Text>
-                    {row.scores.map((value, i) => (
-                      <HeatCell key={i} value={value} width={colWidth} scaleMin={scaleMin} scaleMax={scaleMax} />
-                    ))}
-                    <Text style={{ width: 44, textAlign: "center", fontWeight: 600 }}>{fmt(row.total)}</Text>
-                  </View>
-                ))}
-              </View>
-            ))}
-            <View style={[s.tr, { marginTop: 4, borderTopWidth: 1.25, borderTopColor: COLORS.navy, borderBottomWidth: 0 }]} wrap={false}>
-              <Text style={{ width: 100, fontSize: 8, fontWeight: 600, color: COLORS.navy }}>All reviewers</Text>
-              {firm.overallAverages.map((value, i) => (
-                <Text key={i} style={{ width: colWidth, textAlign: "center", fontSize: 8, fontWeight: 600, color: COLORS.navy }}>
-                  {fmt(value)}
-                </Text>
-              ))}
-              <Text style={{ width: 44, textAlign: "center", fontWeight: 700, color: COLORS.navy }}>{n2(firm.overall)}</Text>
-            </View>
-            <HeatLegend scaleMin={scaleMin} scaleMax={scaleMax} />
-          </View>
-        )}
-
-        <Text style={[s.h2, { marginTop: 22, marginBottom: 2 }]}>Reviewer comments</Text>
+        <Text style={[s.h2, { marginBottom: 2 }]}>Reviewer comments</Text>
         <View style={s.accentRule} />
         {firm.comments.length === 0 ? (
           <Text style={s.muted}>No comments were recorded for this firm.</Text>
@@ -589,43 +543,6 @@ function FirmProfile({
         )}
       </Page>
     </>
-  );
-}
-
-function HeatCell({ value, width, scaleMin, scaleMax }: { value: number | null; width: number; scaleMin: number; scaleMax: number }) {
-  if (value === null) {
-    return <Text style={{ width, textAlign: "center", color: COLORS.gray }}>—</Text>;
-  }
-  const background = heatmapBackgroundFor(value, scaleMin, scaleMax);
-  return (
-    <View style={{ width, paddingHorizontal: 1.5 }}>
-      <Text
-        style={{
-          backgroundColor: background,
-          color: heatmapTextColorFor(background),
-          textAlign: "center",
-          paddingVertical: 2.5,
-          fontWeight: 600,
-          fontSize: 8.5,
-          borderRadius: 2,
-        }}
-      >
-        {round2(value)}
-      </Text>
-    </View>
-  );
-}
-
-function HeatLegend({ scaleMin, scaleMax }: { scaleMin: number; scaleMax: number }) {
-  const steps = [0, 0.25, 0.5, 0.75, 1];
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}>
-      <Text style={[s.small, s.muted, { marginRight: 6 }]}>Lower ({scaleMin})</Text>
-      {steps.map((t) => (
-        <View key={t} style={{ width: 22, height: 8, backgroundColor: heatmapBackgroundFor(scaleMin + (scaleMax - scaleMin) * t, scaleMin, scaleMax) }} />
-      ))}
-      <Text style={[s.small, s.muted, { marginLeft: 6 }]}>Higher ({scaleMax})</Text>
-    </View>
   );
 }
 

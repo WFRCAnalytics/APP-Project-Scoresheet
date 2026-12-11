@@ -321,16 +321,15 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
         </View>
       )}
 
-      <View style={[s.note, { marginTop: 14 }]} wrap={false}>
-        <Text style={[s.h3, { marginBottom: 3 }]}>Reading these results</Text>
-        {top && second && (
-          <Text style={{ marginBottom: 2 }}>
+      {top && second && (
+        <View style={[s.note, { marginTop: 14 }]} wrap={false}>
+          <Text style={[s.h3, { marginBottom: 3 }]}>Top score comparison</Text>
+          <Text>
             The two highest overall totals ({top.firm.name} at {n2(top.overall)} and {second.firm.name} at{" "}
             {n2(second.overall)}) differ by {n2(Math.abs(top.overall - second.overall))} points.
           </Text>
-        )}
-        <Text>{DISCLAIMER}</Text>
-      </View>
+        </View>
+      )}
     </Page>
   );
 }

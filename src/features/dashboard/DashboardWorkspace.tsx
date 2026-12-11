@@ -21,6 +21,7 @@ import { resolveWinner } from "../../lib/winner";
 import { useLoadedProject } from "../../state/ProjectContext";
 import { useChartColors } from "../../theme/chartColors";
 import type { Project } from "../../types/project";
+import { DebriefPromptButton } from "./DebriefPromptButton";
 import { ChartExportButtons } from "./ChartExportButtons";
 import { CriterionBreakdownChart } from "./CriterionBreakdownChart";
 import { EditScoreDialog, type ScoreTarget } from "./EditScoreDialog";
@@ -321,6 +322,7 @@ function FirmDetailPanel({
           <span className="dash-detail-progress">
             {row.comp.scored} of {row.comp.expected} scores in
           </span>
+          <DebriefPromptButton project={project} firmId={row.firm.id} firmName={row.firm.name} />
         </div>
         <div className="dash-detail-totals">
           <div className="dash-total is-overall">

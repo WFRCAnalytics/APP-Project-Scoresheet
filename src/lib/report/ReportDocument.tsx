@@ -198,7 +198,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Local government contact", model.info.localGovContact || "Not recorded"],
     ["Procurement agent", model.info.procurementAgent || "Not recorded"],
     ["Selection committee meeting", model.meetingDate || "Not scheduled"],
-    ["Report generated", model.generatedOn],
+    ["Winning vendor", model.winningVendor],
   ];
   const stats: [string, string][] = [
     [String(model.firms.length), model.firms.length === 1 ? "firm evaluated" : "firms evaluated"],
@@ -211,14 +211,17 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Evaluation framework", "Criteria and weights, scoring scale, reviewers and method"],
     ["Firm profiles", "One profile per firm in rank order: criterion breakdown, reviewer scores and comments"],
   ];
-  if (model.notSubmitted.length > 0 || model.unsignedReviewers.length > 0 || model.isPartial) {
+  if (model.notSubmitted.length > 0 || model.isPartial) {
     contents.push(["Data notes", "Items to be aware of when reading these results"]);
   }
 
   return (
     <Page size="LETTER" style={s.coverPage} bookmark="Cover">
       <View style={{ backgroundColor: COLORS.navy, paddingHorizontal: 44, paddingTop: 40, paddingBottom: 46 }}>
-        <Image src={logoUrl} style={{ width: 150 }} />
+        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" }}>
+          <Image src={logoUrl} style={{ width: 150 }} />
+          <Text style={{ fontSize: 8, color: COLORS.skyBlue, opacity: 0.8 }}>Generated {model.generatedOn}</Text>
+        </View>
         <Text style={{ fontFamily: FONTS.heading, fontWeight: 600, fontSize: 11, lineHeight: 1.3, color: COLORS.skyBlue, marginTop: 52 }}>
           Proposal Evaluation Report
         </Text>
@@ -269,15 +272,6 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
               <Text style={s.bold}>Partial results. </Text>
               {model.scored} of {model.expected} expected scores have been recorded. Totals and rankings may change as
               the remaining scores arrive.
-            </Text>
-          </View>
-        )}
-        {model.unsignedReviewers.length > 0 && (
-          <View style={[s.warn, { marginTop: 8 }]}>
-            <Text>
-              <Text style={s.bold}>Confidentiality not confirmed. </Text>
-              {model.unsignedReviewers.map((r) => r.name).join(", ")}{" "}
-              {model.unsignedReviewers.length === 1 ? "has" : "have"} not signed the confidentiality form.
             </Text>
           </View>
         )}
@@ -375,8 +369,6 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
 // ------------------------------------------------------------------------------------ framework
 
 function Framework({ model }: { model: ReportModel }) {
-  const signedLabel = (value: boolean | null) =>
-    value === true ? "Signed" : value === false ? "Not signed" : "Not recorded";
   return (
     <Page size="LETTER" style={s.page} bookmark="Evaluation framework">
       <Running model={model} />
@@ -432,15 +424,11 @@ function Framework({ model }: { model: ReportModel }) {
       <View style={s.trHead}>
         <Text style={[s.th, { flex: 1 }]}>Name</Text>
         <Text style={[s.th, { width: 110 }]}>Group</Text>
-        <Text style={[s.th, { width: 110 }]}>Confidentiality form</Text>
       </View>
       {model.reviewers.map((r) => (
         <View key={r.id} style={s.tr} wrap={false}>
           <Text style={{ flex: 1, fontWeight: 600 }}>{r.name}</Text>
           <Text style={{ width: 110 }}>{REVIEWER_TYPE_LABEL[r.type]}</Text>
-          <Text style={{ width: 110, color: r.confidentialitySigned === false ? COLORS.amberBorder : COLORS.text }}>
-            {signedLabel(r.confidentialitySigned)}
-          </Text>
         </View>
       ))}
 
@@ -730,12 +718,6 @@ function DataNotes({ model }: { model: ReportModel }) {
           </Text>
         </View>
       )}
-      {model.unsignedReviewers.length > 0 && (
-        <View style={[s.warn, { marginBottom: 10 }]}>
-          <Text style={[s.h3, { marginBottom: 2 }]}>Confidentiality forms outstanding</Text>
-          <Text>{model.unsignedReviewers.map((r) => r.name).join(", ")}</Text>
-        </View>
-      )}
       {model.notSubmitted.length > 0 && (
         <View>
           <Text style={[s.h2, { marginBottom: 6 }]}>Firms not scored</Text>
@@ -759,7 +741,7 @@ function DataNotes({ model }: { model: ReportModel }) {
 }
 
 export function ReportDocument({ model, project, charts, logoUrl }: ReportDocumentProps) {
-  const hasNotes = model.isPartial || model.unsignedReviewers.length > 0 || model.notSubmitted.length > 0;
+  const hasNotes = model.isPartial || model.notSubmitted.length > 0;
   return (
     <Document
       title={`${model.projectName} - Proposal Evaluation Report`}

@@ -3,7 +3,7 @@
 // (svgToPdf.tsx), so nothing here calculates or measures anything.
 //
 // Structure: cover -> results overview (ranking table + chart) -> evaluation framework (criteria,
-// scale, method) -> one profile per firm in rank order (radar, criterion table) -> data notes when there is anything to flag. The wording throughout is
+// scale, method) -> one profile per firm in rank order (radar, criterion table). The wording throughout is
 // deliberately neutral: the report supports the committee's deliberation, it doesn't pick a firm.
 
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
@@ -190,9 +190,6 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
     ["Evaluation framework", "Criteria and weights, scoring scale and method"],
     ["Firm profiles", "One profile per firm in rank order: scores and criterion breakdown"],
   ];
-  if (model.notSubmitted.length > 0 || model.isPartial) {
-    contents.push(["Data notes", "Items to be aware of when reading these results"]);
-  }
 
   return (
     <Page size="LETTER" style={s.coverPage} bookmark="Cover">
@@ -514,46 +511,7 @@ function FirmProfile({
   );
 }
 
-// ------------------------------------------------------------------------------------ data notes
-
-function DataNotes({ model }: { model: ReportModel }) {
-  return (
-    <Page size="LETTER" style={s.page} bookmark="Data notes">
-      <Running model={model} />
-      <SectionTitle title="Data notes" />
-      {model.isPartial && (
-        <View style={[s.warn, { marginBottom: 10 }]}>
-          <Text style={[s.h3, { marginBottom: 2 }]}>Scoring is not complete</Text>
-          <Text>
-            {model.scored} of {model.expected} expected scores have been recorded. Treat totals and rankings as
-            provisional until every reviewer has finished.
-          </Text>
-        </View>
-      )}
-      {model.notSubmitted.length > 0 && (
-        <View>
-          <Text style={[s.h2, { marginBottom: 6 }]}>Firms not scored</Text>
-          <Text style={{ marginBottom: 6 }}>These firms did not submit a proposal, so they are not scored or ranked.</Text>
-          <View style={s.trHead}>
-            <Text style={[s.th, { width: 160 }]}>Firm</Text>
-            <Text style={[s.th, { width: 70 }]}>Invited</Text>
-            <Text style={[s.th, { flex: 1 }]}>Notes</Text>
-          </View>
-          {model.notSubmitted.map((firm) => (
-            <View key={firm.id} style={[s.tr, { alignItems: "flex-start" }]} wrap={false}>
-              <Text style={{ width: 160, fontWeight: 600 }}>{firm.name}</Text>
-              <Text style={{ width: 70 }}>{firm.invited ? "Yes" : "No"}</Text>
-              <Text style={[s.muted, { flex: 1 }]}>{firm.notes || "—"}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </Page>
-  );
-}
-
 export function ReportDocument({ model, project, charts, logoUrl }: ReportDocumentProps) {
-  const hasNotes = model.isPartial || model.notSubmitted.length > 0;
   return (
     <Document
       title={`${model.projectName} - Proposal Evaluation Report`}
@@ -574,7 +532,6 @@ export function ReportDocument({ model, project, charts, logoUrl }: ReportDocume
           radar={charts.radars[firm.firm.id] ?? null}
         />
       ))}
-      {hasNotes && <DataNotes model={model} />}
     </Document>
   );
 }

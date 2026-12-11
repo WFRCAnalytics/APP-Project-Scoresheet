@@ -319,10 +319,10 @@ function FirmDetailPanel({
         <div className="dash-detail-title">
           <Badge variant={row.overallRank === 1 ? "info" : "neutral"}>{row.overallRank}</Badge>
           <h2>{row.firm.name}</h2>
+          <DebriefPromptButton project={project} firmId={row.firm.id} firmName={row.firm.name} />
           <span className="dash-detail-progress">
             {row.comp.scored} of {row.comp.expected} scores in
           </span>
-          <DebriefPromptButton project={project} firmId={row.firm.id} firmName={row.firm.name} />
         </div>
         <div className="dash-detail-totals">
           <div className="dash-total is-overall">

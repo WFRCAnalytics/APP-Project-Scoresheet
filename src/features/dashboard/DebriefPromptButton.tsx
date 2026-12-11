@@ -1,7 +1,9 @@
 // Icon-only button in the firm detail header: copies a ready-to-paste Gemini debrief prompt for that
-// firm (lib/debrief.ts) to the clipboard. The icon flips to a check for two seconds as feedback.
+// firm (lib/debrief.ts) to the clipboard. A speech-bubble icon (it is a feedback write-up, not a
+// generic copy), bordered like the app's other controls; on click it turns green with a check and a
+// short "Prompt copied" note for two seconds.
 
-import { Check, ClipboardCopy } from "lucide-react";
+import { Check, MessageSquareText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buildDebriefPrompt } from "../../lib/debrief";
 import type { Project } from "../../types/project";
@@ -28,23 +30,28 @@ export function DebriefPromptButton({ project, firmId, firmName }: { project: Pr
 
   const label = `Copy debrief prompt for ${firmName}`;
   return (
-    <>
+    <span className="debrief-control no-print">
       <button
         type="button"
-        className="icon-button no-print"
+        className={`debrief-button${status === "copied" ? " is-copied" : ""}`}
         onClick={copy}
         aria-label={label}
         title={status === "failed" ? "Could not copy. Check clipboard permission." : label}
       >
         {status === "copied" ? (
-          <Check size={16} strokeWidth={1.75} aria-hidden="true" />
+          <Check size={15} strokeWidth={2} aria-hidden="true" />
         ) : (
-          <ClipboardCopy size={16} strokeWidth={1.75} aria-hidden="true" />
+          <MessageSquareText size={15} strokeWidth={1.75} aria-hidden="true" />
         )}
       </button>
+      {status !== "idle" && (
+        <span className="debrief-toast" aria-hidden="true">
+          {status === "copied" ? "Prompt copied" : "Copy failed"}
+        </span>
+      )}
       <span className="visually-hidden" aria-live="polite">
         {status === "copied" ? "Debrief prompt copied" : status === "failed" ? "Copy failed" : ""}
       </span>
-    </>
+    </span>
   );
 }

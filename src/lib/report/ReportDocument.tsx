@@ -14,7 +14,6 @@ import { weightedTotalRange } from "../scoreScale";
 import { heatmapBackgroundFor, heatmapTextColorFor } from "../../theme/heatmapColor";
 import type { Project } from "../../types/project";
 import { BAR_CHART_RANK_LABELS_AFTER } from "./captureCharts";
-import { REVIEWER_TYPE_LABEL } from "./reportModel";
 import type { FirmReport, ReportModel } from "./reportModel";
 import { COLORS, FONTS, METRIC_COLORS } from "./reportTheme";
 
@@ -190,7 +189,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
   ];
   const contents: [string, string][] = [
     ["Results overview", "Ranking of every evaluated firm, with weighted totals compared"],
-    ["Evaluation framework", "Criteria and weights, scoring scale, reviewers and method"],
+    ["Evaluation framework", "Criteria and weights, scoring scale and method"],
     ["Firm profiles", "One profile per firm in rank order: criterion breakdown, reviewer scores and comments"],
   ];
   if (model.notSubmitted.length > 0 || model.isPartial) {
@@ -337,8 +336,6 @@ function Overview({ model, project, chart }: { model: ReportModel; project: Proj
 // ------------------------------------------------------------------------------------ framework
 
 function Framework({ model }: { model: ReportModel }) {
-  const signedLabel = (value: boolean | null) =>
-    value === true ? "Signed" : value === false ? "Not signed" : "Not recorded";
   return (
     <Page size="LETTER" style={s.page} bookmark="Evaluation framework">
       <Running model={model} />
@@ -389,22 +386,6 @@ function Framework({ model }: { model: ReportModel }) {
           </View>
         ))}
       </View>
-
-      <Text style={[s.h2, { marginTop: 20, marginBottom: 6 }]}>Reviewers</Text>
-      <View style={s.trHead}>
-        <Text style={[s.th, { flex: 1 }]}>Name</Text>
-        <Text style={[s.th, { width: 110 }]}>Group</Text>
-        <Text style={[s.th, { width: 110 }]}>Confidentiality form</Text>
-      </View>
-      {model.reviewers.map((r) => (
-        <View key={r.id} style={s.tr} wrap={false}>
-          <Text style={{ flex: 1, fontWeight: 600 }}>{r.name}</Text>
-          <Text style={{ width: 110 }}>{REVIEWER_TYPE_LABEL[r.type]}</Text>
-          <Text style={{ width: 110, color: r.confidentialitySigned === false ? COLORS.amberBorder : COLORS.text }}>
-            {signedLabel(r.confidentialitySigned)}
-          </Text>
-        </View>
-      ))}
 
       <View style={[s.note, { marginTop: 20 }]} wrap={false}>
         <Text style={[s.h3, { marginBottom: 3 }]}>How the numbers are calculated</Text>

@@ -131,8 +131,6 @@ const s = StyleSheet.create({
 
 /** Scores and totals are always shown to two decimals so columns line up (4.30, not 4.3). */
 const n2 = (value: number): string => value.toFixed(2);
-/** A group total, or a dash when that group has not scored the firm at all (not a real zero). */
-const groupTotal = (value: number, has: boolean): string => (has ? n2(value) : "—");
 const fmt = (value: number | null): string => (value === null ? "—" : n2(value));
 
 function SectionTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -400,12 +398,12 @@ function Framework({ model }: { model: ReportModel }) {
 
 // ---------------------------------------------------------------------------------- firm profile
 
-function MetricTile({ label, value, rank, color, has = true }: { label: string; value: number; rank: number; color: string; has?: boolean }) {
+function MetricTile({ label, value, rank, color }: { label: string; value: number; rank: number; color: string }) {
   return (
     <View style={{ width: 84, marginLeft: 6, borderTopWidth: 3, borderTopColor: color, backgroundColor: COLORS.panel, paddingVertical: 6, paddingHorizontal: 8 }}>
-      <Text style={{ fontFamily: FONTS.heading, fontWeight: 700, fontSize: 17, lineHeight: 1.2, color: COLORS.navy }}>{groupTotal(value, has)}</Text>
+      <Text style={{ fontFamily: FONTS.heading, fontWeight: 700, fontSize: 17, lineHeight: 1.2, color: COLORS.navy }}>{n2(value)}</Text>
       <Text style={[s.small, s.muted]}>{label}</Text>
-      <Text style={[s.small, s.muted]}>{has ? `Rank ${rank}` : "No scores yet"}</Text>
+      <Text style={[s.small, s.muted]}>Rank {rank}</Text>
     </View>
   );
 }

@@ -188,7 +188,7 @@ function Cover({ model, logoUrl }: { model: ReportModel; logoUrl: string }) {
   const contents: [string, string][] = [
     ["Results overview", "Ranking of every evaluated firm, with weighted totals compared"],
     ["Evaluation framework", "Criteria and weights, scoring scale and method"],
-    ["Firm profiles", "One profile per firm in rank order: criterion breakdown, reviewer scores and comments"],
+    ["Firm profiles", "One profile per firm in rank order: criterion breakdown and reviewer comments"],
   ];
   if (model.notSubmitted.length > 0 || model.isPartial) {
     contents.push(["Data notes", "Items to be aware of when reading these results"]);

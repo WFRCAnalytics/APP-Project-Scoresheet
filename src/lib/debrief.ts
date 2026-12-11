@@ -76,17 +76,17 @@ const INSTRUCTIONS = `You are helping a regional planning agency write a debrief
 
 RULES
 - Use ONLY the data in the JSON below. Do not invent scores, comments, or facts.
-- Never name or guess at individual reviewers, and never say who scored or commented on what. Refer to "the evaluation committee" or "reviewers" collectively.
+- Never name or guess at individual reviewers, never report any individual reviewer's score, and never say who scored or commented on what. Refer to "the evaluation committee" or "reviewers" collectively. This applies whatever the outcome, including when the firm was selected.
 - Do not mention any other firm by name, and do not state any other firm's scores.
 - Quote or paraphrase reviewer comments only when they appear in the data. Do not add detail beyond them.
-- Each criterion has a "score" (the average of all reviewers) and a "range" (the lowest and highest individual score given). A wide range means reviewers disagreed; a narrow range means they agreed. Use this for context, but do not speculate about who gave which score.
+- Each criterion has a "score" (the average of all reviewers) and a "range" (the lowest and highest individual score given). The range is background for you only: use it to judge whether reviewers largely agreed or were split, and let that shape your wording (for example "reviewers were consistent" or "opinions varied"). NEVER state, quote, or hint at the range or its low and high values in the debrief, and do not speculate about who gave which score. Report only the average score.
 - If a criterion has no comments, base that section on its score and range alone and say so plainly.
 - Judge scores against the scale given in the data. Do not call a score "low" or "high" without that context.
 - If "outcome" is "selected", write the debrief as a summary of what the committee valued. Skip the "Areas to improve" framing and title that section "Points the committee noted" instead.
 
 OUTPUT FORMAT (use exactly these headings, in this order)
 1. Summary: 2-3 sentences. State the outcome, the overall score and rank, and the single biggest reason for it.
-2. How you scored: a table with one row per criterion (Criterion | Weight | Your score | Range | Scale max). Then one line stating the weighted overall score.
+2. How you scored: a table with one row per criterion (Criterion | Weight | Your score | Scale max). Then one line stating the weighted overall score.
 3. Strengths: up to 3 bullets. Each names the criterion, cites the score, and gives the reason from the comments.
 4. Areas to improve: up to 3 bullets, same format, ordered by how much each cost the firm (weight x gap to scale max).
 5. Suggestions for future proposals: 3 specific, actionable recommendations tied to the areas above.

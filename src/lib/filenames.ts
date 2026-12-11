@@ -68,7 +68,7 @@ export function chartExportFilename(
 
 /** Default filename for the formatted PDF report — same sanitization rule as the other export
  * points here. */
-export function reportPdfFilename(projectName: string): string {
+export function reportPdfFilename(projectName: string, redacted = false): string {
   const projectPart = sanitizeProjectName(projectName) || "untitled-project";
-  return `${projectPart}_Evaluation_Report.pdf`;
+  return `${projectPart}_Evaluation_Report${redacted ? "_Redacted" : ""}.pdf`;
 }

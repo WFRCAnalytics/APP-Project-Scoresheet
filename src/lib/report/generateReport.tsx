@@ -13,15 +13,25 @@ import { buildReportModel, winningVendorText } from "./reportModel";
 const BAR_PRINT_WIDTH = 524;
 const RADAR_PRINT_WIDTH = 380;
 
-export async function generateReport(realProject: Project): Promise<{ blob: Blob; filename: string }> {
-  // Everything in the PDF (tables, charts, bookmarks) sees "Vendor A/B/C" names; only the cover's
-  // winning-vendor line carries the real name.
-  const project = anonymizeFirms(realProject);
-  const model = { ...buildReportModel(project), winningVendor: winningVendorText(realProject) };
+export type ReportVariant = "full" | "redacted";
+
+/** "full" is the complete report (real firm and reviewer names, group splits, comments). "redacted"
+ * hides firm and reviewer information: firms become "Vendor A, B, ...", scores are Overall only, and
+ * only the cover's winning-vendor line carries a real name. */
+export async function generateReport(
+  realProject: Project,
+  variant: ReportVariant = "full",
+): Promise<{ blob: Blob; filename: string }> {
+  const redacted = variant === "redacted";
+  const project = redacted ? anonymizeFirms(realProject) : realProject;
+  const baseModel = buildReportModel(project);
+  const model = redacted ? { ...baseModel, winningVendor: winningVendorText(realProject) } : baseModel;
 
   const [{ pdf }, { ReportDocument }, { FONTS, registerReportFonts }, { svgMarkupToPdf }] = await Promise.all([
     import("@react-pdf/renderer"),
-    import("./ReportDocument"),
+    redacted
+      ? import("./RedactedReportDocument").then((m) => ({ ReportDocument: m.RedactedReportDocument }))
+      : import("./ReportDocument"),
     import("./reportTheme"),
     import("./svgToPdf"),
   ]);
@@ -31,6 +41,8 @@ export async function generateReport(realProject: Project): Promise<{ blob: Blob
   const captured = await captureReportCharts(
     project,
     model.firms.map((f) => f.firm.id),
+    undefined,
+    redacted,
   );
   const fontFamily = FONTS.body;
   const bar = captured.bar
@@ -46,7 +58,7 @@ export async function generateReport(realProject: Project): Promise<{ blob: Blob
   const blob = await pdf(
     <ReportDocument model={model} project={project} charts={{ bar, radars }} logoUrl={logoUrl} />,
   ).toBlob();
-  return { blob, filename: reportPdfFilename(realProject.project.projectName) };
+  return { blob, filename: reportPdfFilename(realProject.project.projectName, redacted) };
 }
 
 export { BAR_CHART_RENDER_WIDTH, RADAR_RENDER_WIDTH };

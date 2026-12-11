@@ -706,6 +706,51 @@ table.firms-table td:last-child {
   display: inline-flex;
 }
 
+.pdf-menu-control {
+  position: relative;
+  display: inline-flex;
+}
+
+.pdf-menu-popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 17rem;
+  padding: var(--space-1);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+
+.pdf-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdf-menu-item span {
+  font-size: var(--text-xs);
+  color: var(--color-wfrc-gray);
+}
+
+.pdf-menu-item:hover,
+.pdf-menu-item:focus-visible {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+}
+
 .export-json-popover {
   position: absolute;
   top: calc(100% + var(--space-1));
@@ -1703,6 +1748,13 @@ table.firms-table td:last-child {
   white-space: nowrap;
 }
 
+.dash-tiebreak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
 .dash-leading-score {
   flex: none;
   display: flex;
@@ -1917,6 +1969,58 @@ table.firms-table td:last-child {
 .dash-detail-title h2 {
   margin: 0;
   font-size: var(--text-xl);
+}
+
+/* Debrief-prompt button beside the firm's name: the app's bordered-control look at a compact size,
+   quiet until hovered, green for the two seconds after a successful copy. */
+.debrief-control {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+
+.debrief-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-wfrc-gray);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.debrief-button:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background));
+}
+
+.debrief-button.is-copied {
+  color: var(--color-foreground);
+  border-color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-background));
+}
+
+.debrief-toast {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-foreground);
+  color: var(--color-background);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .dash-detail-progress {

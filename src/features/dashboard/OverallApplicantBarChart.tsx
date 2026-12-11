@@ -103,6 +103,8 @@ interface OverallApplicantBarChartViewProps extends ChartColorProps {
   /** Show each firm's rank number under its bars (instead of its name) once there are more
    * than this many firms. Compact mode already does this past COMPACT_NAME_LABEL_MAX_FIRMS. */
   rankLabelsAfter?: number;
+  /** Draw only the Overall bar (the PDF report shows no TLC Applicant / WFRC split). */
+  overallOnly?: boolean;
 }
 
 function OverallApplicantBarChartView({
@@ -119,6 +121,7 @@ function OverallApplicantBarChartView({
   onSelectFirm,
   animated = true,
   rankLabelsAfter,
+  overallOnly = false,
 }: OverallApplicantBarChartViewProps) {
   // Separate from the caller-supplied containerRef (DashboardScreen reads that imperatively
   // for its own PNG/SVG export buttons) — this one exists purely to re-run the
@@ -281,7 +284,9 @@ function OverallApplicantBarChartView({
               ["TLC Applicant", applicantColor],
               ["WFRC", wfrcColor],
             ] as const
-          ).map(([key, color]) => (
+          )
+            .filter(([key]) => !overallOnly || key === "Overall")
+            .map(([key, color]) => (
             <Bar
               key={key}
               dataKey={key}
@@ -341,9 +346,11 @@ export function OverallApplicantBarChart({
 export function OverallApplicantBarChartPrintCopy({
   project,
   rankLabelsAfter,
+  overallOnly,
 }: {
   project: Project;
   rankLabelsAfter?: number;
+  overallOnly?: boolean;
 }) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const colors = usePrintSafeChartColors(scopeRef);
@@ -353,6 +360,7 @@ export function OverallApplicantBarChartPrintCopy({
         project={project}
         animated={false}
         rankLabelsAfter={rankLabelsAfter}
+        overallOnly={overallOnly}
         {...colors}
       />
     </div>

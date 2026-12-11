@@ -10,7 +10,7 @@
 
 import { Badge } from "./Badge";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { scrollableTabId } from "./scrollableTabId";
 import "./ScrollableTabs.css";
 
@@ -29,6 +29,8 @@ export interface ScrollableTabsProps {
   idPrefix: string;
   /** id of the tabpanel these tabs control. */
   panelId: string;
+  /** Optional content at the right end of the tab row (e.g. a progress note). */
+  trailing?: ReactNode;
 }
 
 /** How far the ‹ › buttons scroll, as a fraction of the visible width. */
@@ -41,6 +43,7 @@ export function ScrollableTabs({
   ariaLabel,
   idPrefix,
   panelId,
+  trailing,
 }: ScrollableTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState({ overflowing: false, atStart: true, atEnd: true });
@@ -110,7 +113,7 @@ export function ScrollableTabs({
     return (
       <button
         type="button"
-        className="scrollable-tabs-nav"
+        className={`scrollable-tabs-nav scrollable-tabs-nav--${direction === -1 ? "start" : "end"}`}
         aria-label={direction === -1 ? "Scroll tabs left" : "Scroll tabs right"}
         disabled={disabled}
         // The tabs themselves are the keyboard path (arrow keys); these are for the mouse.
@@ -165,6 +168,7 @@ export function ScrollableTabs({
         })}
       </div>
       {overflow.overflowing && nav(1)}
+      {trailing && <div className="scrollable-tabs-trailing">{trailing}</div>}
     </div>
   );
 }

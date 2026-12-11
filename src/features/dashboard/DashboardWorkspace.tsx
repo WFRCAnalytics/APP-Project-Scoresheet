@@ -17,8 +17,11 @@ import { EmptyState } from "../../components/EmptyState";
 import { ScrollableTabs } from "../../components/ScrollableTabs";
 import { scrollableTabId } from "../../components/scrollableTabId";
 import { applicantAvg, overallAvg, round2, wfrcAvg } from "../../lib/calculations";
+import { resolveWinner } from "../../lib/winner";
+import { useLoadedProject } from "../../state/ProjectContext";
 import { useChartColors } from "../../theme/chartColors";
 import type { Project } from "../../types/project";
+import { DebriefPromptButton } from "./DebriefPromptButton";
 import { ChartExportButtons } from "./ChartExportButtons";
 import { CriterionBreakdownChart } from "./CriterionBreakdownChart";
 import { EditScoreDialog, type ScoreTarget } from "./EditScoreDialog";
@@ -50,6 +53,31 @@ function SummaryTiles({ rows }: { rows: RankedRow[] }) {
   );
 }
 
+/** Shown only while firms tie for first: the one place a person picks the winning vendor that the
+ * PDF cover names (lib/winner.ts). A clear leader needs no pick. */
+function TieBreaker({ rows }: { rows: RankedRow[] }) {
+  const { project, dispatch } = useLoadedProject();
+  const winner = resolveWinner(project);
+  const tied = rows.filter((r) => r.overallRank === rows[0].overallRank);
+  const value = winner.status === "decided" ? winner.firm.id : "";
+  return (
+    <label className="dash-tiebreak">
+      <span className="dash-tile-label">Select winning vendor</span>
+      <select
+        value={value}
+        onChange={(e) => dispatch({ type: "UPDATE_PROJECT_INFO", info: { winnerFirmId: e.target.value } })}
+      >
+        <option value="">Choose from tied firms…</option>
+        {tied.map((r) => (
+          <option key={r.firm.id} value={r.firm.id}>
+            {r.firm.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function LeadingFirm({ rows }: { rows: RankedRow[] }) {
   const topRank = rows[0].overallRank;
   const leaders = rows.filter((r) => r.overallRank === topRank);
@@ -67,6 +95,7 @@ function LeadingFirm({ rows }: { rows: RankedRow[] }) {
             {gap} ahead of {runnerUp.firm.name}
           </span>
         )}
+        {leaders.length > 1 && rows.some((r) => r.comp.scored > 0) && <TieBreaker rows={rows} />}
       </div>
       <div className="dash-leading-score">
         <span className="dash-leading-total">{round2(leaders[0].overallTotal)}</span>
@@ -290,9 +319,7 @@ function FirmDetailPanel({
         <div className="dash-detail-title">
           <Badge variant={row.overallRank === 1 ? "info" : "neutral"}>{row.overallRank}</Badge>
           <h2>{row.firm.name}</h2>
-          <span className="dash-detail-progress">
-            {row.comp.scored} of {row.comp.expected} scores in
-          </span>
+          <DebriefPromptButton project={project} firmId={row.firm.id} firmName={row.firm.name} />
         </div>
         <div className="dash-detail-totals">
           <div className="dash-total is-overall">
@@ -318,6 +345,11 @@ function FirmDetailPanel({
         ]}
         activeId={tab}
         onSelect={(id) => setTab(id as PanelTab)}
+        trailing={
+          <span className="dash-detail-progress">
+            {row.comp.scored} of {row.comp.expected} scores in
+          </span>
+        }
         ariaLabel="Firm detail"
         idPrefix={idPrefix}
         panelId={panelId}

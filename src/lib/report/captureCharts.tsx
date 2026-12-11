@@ -66,6 +66,7 @@ export async function captureReportCharts(
   project: Project,
   firmIds: string[],
   timeoutMs = 6000,
+  overallOnly = false,
 ): Promise<CapturedCharts> {
   const stage = document.createElement("div");
   stage.className = "report-stage";
@@ -82,11 +83,11 @@ export async function captureReportCharts(
     root.render(
       <>
         <div data-chart="bar">
-          <OverallApplicantBarChartPrintCopy project={project} rankLabelsAfter={BAR_CHART_RANK_LABELS_AFTER} />
+          <OverallApplicantBarChartPrintCopy project={project} rankLabelsAfter={BAR_CHART_RANK_LABELS_AFTER} overallOnly={overallOnly} />
         </div>
         {firmIds.map((firmId) => (
           <div key={firmId} data-chart={`radar:${firmId}`}>
-            <CriterionBreakdownChartPrintCopy project={project} firmId={firmId} />
+            <CriterionBreakdownChartPrintCopy project={project} firmId={firmId} overallOnly={overallOnly} />
           </div>
         ))}
       </>,

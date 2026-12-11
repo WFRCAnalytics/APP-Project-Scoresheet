@@ -6,18 +6,32 @@ import logoUrl from "../../assets/logo/horizontal/WFRC_logo_horizontal_white_tra
 import type { Project } from "../../types/project";
 import { reportPdfFilename } from "../filenames";
 import { captureReportCharts, BAR_CHART_RENDER_WIDTH, RADAR_RENDER_WIDTH } from "./captureCharts";
-import { buildReportModel } from "./reportModel";
+import { anonymizeFirms } from "./anonymize";
+import { buildReportModel, winningVendorText } from "./reportModel";
 
 /** Printed widths, in points, of the two charts (see ReportDocument.tsx's layout). */
 const BAR_PRINT_WIDTH = 524;
 const RADAR_PRINT_WIDTH = 380;
 
-export async function generateReport(project: Project): Promise<{ blob: Blob; filename: string }> {
-  const model = buildReportModel(project);
+export type ReportVariant = "full" | "redacted";
+
+/** "full" is the complete report (real firm and reviewer names, group splits, comments). "redacted"
+ * hides firm and reviewer information: firms become "Vendor A, B, ...", scores are Overall only, and
+ * only the cover's winning-vendor line carries a real name. */
+export async function generateReport(
+  realProject: Project,
+  variant: ReportVariant = "full",
+): Promise<{ blob: Blob; filename: string }> {
+  const redacted = variant === "redacted";
+  const project = redacted ? anonymizeFirms(realProject) : realProject;
+  const baseModel = buildReportModel(project);
+  const model = redacted ? { ...baseModel, winningVendor: winningVendorText(realProject) } : baseModel;
 
   const [{ pdf }, { ReportDocument }, { FONTS, registerReportFonts }, { svgMarkupToPdf }] = await Promise.all([
     import("@react-pdf/renderer"),
-    import("./ReportDocument"),
+    redacted
+      ? import("./RedactedReportDocument").then((m) => ({ ReportDocument: m.RedactedReportDocument }))
+      : import("./ReportDocument"),
     import("./reportTheme"),
     import("./svgToPdf"),
   ]);
@@ -27,6 +41,8 @@ export async function generateReport(project: Project): Promise<{ blob: Blob; fi
   const captured = await captureReportCharts(
     project,
     model.firms.map((f) => f.firm.id),
+    undefined,
+    redacted,
   );
   const fontFamily = FONTS.body;
   const bar = captured.bar
@@ -42,7 +58,7 @@ export async function generateReport(project: Project): Promise<{ blob: Blob; fi
   const blob = await pdf(
     <ReportDocument model={model} project={project} charts={{ bar, radars }} logoUrl={logoUrl} />,
   ).toBlob();
-  return { blob, filename: reportPdfFilename(project.project.projectName) };
+  return { blob, filename: reportPdfFilename(realProject.project.projectName, redacted) };
 }
 
 export { BAR_CHART_RENDER_WIDTH, RADAR_RENDER_WIDTH };

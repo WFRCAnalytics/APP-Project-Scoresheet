@@ -9,7 +9,7 @@
    are placed explicitly so the list stays in the middle track when a ‹ › button is absent. */
 .scrollable-tabs {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: stretch;
   column-gap: var(--space-1);
   border-bottom: 1px solid var(--color-border);
@@ -101,10 +101,18 @@
   cursor: default;
 }
 
-.scrollable-tabs-nav:first-child {
+.scrollable-tabs-nav--start {
   grid-column: 1;
 }
 
-.scrollable-tabs-nav:last-child {
+.scrollable-tabs-nav--end {
   grid-column: 3;
+}
+
+/* Optional note at the right end of the row, sitting on the tab baseline. */
+.scrollable-tabs-trailing {
+  grid-column: 4;
+  align-self: center;
+  padding-left: var(--space-3);
+  white-space: nowrap;
 }
